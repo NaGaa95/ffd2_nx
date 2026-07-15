@@ -20,7 +20,7 @@ You're going to need the game from your own legally-owned copy.
 to `/switch/ffd2_nx/`.
 3. *Optional* **`res/raw/movie_00e.mp4`** and **`res/raw/movie_00j.mp4`**
 either at the root or in `res/raw/` subfolder. without them the intro is simply skipped.
-5. Copy **`ffd2_nx.nro`** into `/switch/ffd2_nx/`.
+4. Copy **`ffd2_nx.nro`** into `/switch/ffd2_nx/`.
 
 ### Configuration
 

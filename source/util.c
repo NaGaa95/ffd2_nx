@@ -79,16 +79,60 @@ void tls_setup_guard(void) {
   armSetTlsRw(s_tls_block);
 }
 
-const char *game_dir(void) {
-  static char dir[256];
-  if (!dir[0]) {
-    if (!getcwd(dir, sizeof(dir)) || !dir[0])
-      strcpy(dir, ".");
-    size_t n = strlen(dir);
-    if (n > 1 && dir[n - 1] == '/')
-      dir[n - 1] = 0;
+#define PATH_BUFFER_SIZE 512
+
+static char s_game_dir[PATH_BUFFER_SIZE];
+
+static void trim_trailing_slash(char *path) {
+  size_t n = strlen(path);
+  while (n > 1 && path[n - 1] == '/') {
+    // Keep the slash in a device root such as "sdmc:/".
+    if (n >= 2 && path[n - 2] == ':')
+      break;
+    path[--n] = 0;
   }
-  return dir;
+}
+
+void game_dir_init(const char *argv0) {
+  char working_dir[PATH_BUFFER_SIZE];
+  if (!getcwd(working_dir, sizeof(working_dir)) || !working_dir[0])
+    strcpy(working_dir, ".");
+  trim_trailing_slash(working_dir);
+
+  snprintf(s_game_dir, sizeof(s_game_dir), "%s", working_dir);
+
+  if (argv0 && argv0[0]) {
+    char candidate[PATH_BUFFER_SIZE];
+    int length;
+    if (strchr(argv0, ':') || argv0[0] == '/')
+      length = snprintf(candidate, sizeof(candidate), "%s", argv0);
+    else
+      length = snprintf(candidate, sizeof(candidate), "%s/%s",
+                        working_dir, argv0);
+
+    if (length > 0 && length < (int)sizeof(candidate)) {
+      char *slash = strrchr(candidate, '/');
+      if (slash) {
+        // Preserve a device root ("sdmc:/app.nro" -> "sdmc:/").
+        if (slash > candidate && slash[-1] == ':')
+          slash[1] = 0;
+        else
+          *slash = 0;
+
+        if (candidate[0] && chdir(candidate) == 0) {
+          if (!getcwd(s_game_dir, sizeof(s_game_dir)) || !s_game_dir[0])
+            snprintf(s_game_dir, sizeof(s_game_dir), "%s", candidate);
+          trim_trailing_slash(s_game_dir);
+        }
+      }
+    }
+  }
+}
+
+const char *game_dir(void) {
+  if (!s_game_dir[0])
+    game_dir_init(NULL);
+  return s_game_dir;
 }
 
 int ret0(void) { return 0; }

@@ -106,8 +106,12 @@ static void set_screen_size(int w, int h) {
   }
 }
 
-int main(void) {
+int main(int argc, char **argv) {
   cpu_boost(1);
+
+  // Homebrew launchers do not guarantee a useful CWD. Derive it from the NRO
+  // path so game data, configuration and saves consistently live together.
+  game_dir_init(argc > 0 ? argv[0] : NULL);
 
   if (read_config(CONFIG_NAME) != 0)
     write_config(CONFIG_NAME);

@@ -1,4 +1,4 @@
-/* input.h -- controller/touch -> Android touch events (see input.c)
+/* input.h -- touchscreen/virtual-cursor -> Android touch events (see input.c)
  *
  * This software may be modified and distributed under the terms
  * of the MIT license. See the LICENSE file for details.

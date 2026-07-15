@@ -10,18 +10,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// AInputEvent types / actions / keycodes we synthesise
-#define AINPUT_EVENT_TYPE_KEY    1
+// AInputEvent type / actions used by the synthetic touch queue
 #define AINPUT_EVENT_TYPE_MOTION 2
-
-#define AKEY_EVENT_ACTION_DOWN 0
-#define AKEY_EVENT_ACTION_UP   1
-#define AKEYCODE_BACK          4
-#define AKEYCODE_DPAD_UP       19
-#define AKEYCODE_DPAD_DOWN     20
-#define AKEYCODE_DPAD_LEFT     21
-#define AKEYCODE_DPAD_RIGHT    22
-#define AKEYCODE_DPAD_CENTER   23
 
 #define AMOTION_EVENT_ACTION_DOWN         0
 #define AMOTION_EVENT_ACTION_UP           1
@@ -50,7 +40,6 @@ void ng_stop_activity(void);
 
 // push one input event from the main thread (coords in render pixels)
 void ng_push_motion(int action, int pointer_count, const float *xs, const float *ys);
-void ng_push_key(int action, int keycode);
 
 // the engine asked to finish (ANativeActivity_finish / android_main returned)
 int ng_destroy_requested(void);

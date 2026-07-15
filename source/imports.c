@@ -322,7 +322,7 @@ DynLibFunction dynlib_functions[] = {
   MAP("sigaction", sigaction_fake),
 
   // ---- posix / fs / process ----------------------------------------------
-  SYM(open), SYM(lseek), SYM(fstat),
+  MAP("open", open_fake), SYM(lseek), SYM(fstat),
   MAP("read", ng_read),
   MAP("write", ng_write),
   MAP("close", ng_close),

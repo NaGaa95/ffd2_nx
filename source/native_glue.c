@@ -59,6 +59,7 @@ typedef struct ANativeActivity {
 static ANativeActivity g_activity;
 static ANativeActivityCallbacks g_callbacks; // filled by the engine's glue
 static char g_obb_path[512];
+static char g_internal_path[512];
 
 // one lock guards the pipe FIFOs, the input FIFO and the looper sources; pollAll
 // waits on g_cond and every enqueue wakes it
@@ -210,15 +211,6 @@ void ng_push_motion(int action, int pointer_count, const float *xs, const float 
   e->action = action;
   e->count = pointer_count;
   for (int i = 0; i < pointer_count; i++) { e->x[i] = xs[i]; e->y[i] = ys[i]; }
-  enqueue_event(e);
-}
-
-void ng_push_key(int action, int keycode) {
-  FakeEvent *e = calloc(1, sizeof(*e));
-  if (!e) return;
-  e->type = AINPUT_EVENT_TYPE_KEY;
-  e->action = action;
-  e->keycode = keycode;
   enqueue_event(e);
 }
 
@@ -419,6 +411,9 @@ void ng_init(void) {
 
 int ng_start_activity(void (*onCreate)(void *, void *, size_t), void *native_window) {
   snprintf(g_obb_path, sizeof(g_obb_path), "%s/%s", game_dir(), OBB_NAME);
+  // Android supplies a files directory here. FFD2 takes its parent as the
+  // save root, so the synthetic /files component keeps saves beside the NRO.
+  snprintf(g_internal_path, sizeof(g_internal_path), "%s/files", game_dir());
 
   memset(&g_callbacks, 0, sizeof(g_callbacks));
   memset(&g_activity, 0, sizeof(g_activity));
@@ -426,8 +421,8 @@ int ng_start_activity(void (*onCreate)(void *, void *, size_t), void *native_win
   g_activity.vm = fake_vm;
   g_activity.env = fake_env;
   g_activity.clazz = jni_make_thiz();
-  g_activity.internalDataPath = game_dir();
-  g_activity.externalDataPath = game_dir();
+  g_activity.internalDataPath = g_internal_path;
+  g_activity.externalDataPath = g_internal_path;
   g_activity.sdkVersion = 29; // Android 10
   g_activity.instance = NULL; // glue fills this
   g_activity.assetManager = g_asset_manager;

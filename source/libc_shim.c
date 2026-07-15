@@ -19,6 +19,8 @@
 #include <errno.h>
 #include <time.h>
 #include <malloc.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <switch.h>
 
 #include "config.h"
@@ -251,6 +253,63 @@ int sigaction_fake(int sig, const void *act, void *old) { (void)sig; (void)act; 
 
 uint8_t fake_sF[3][0x100];
 
+#define MIGRATION_PATH_MAX 768
+
+// Older Switch builds put saves directly in /switch. Move the matching file
+// from the NRO directory's parent the first time the game opens it.
+static void migrate_old_switch_file(const char *path) {
+  const char *new_dir = game_dir();
+  if (!path || !path[0])
+    return;
+
+  char old_dir[MIGRATION_PATH_MAX];
+  const int old_dir_length = snprintf(old_dir, sizeof(old_dir), "%s", new_dir);
+  if (old_dir_length <= 0 || old_dir_length >= (int)sizeof(old_dir))
+    return;
+  char *slash = strrchr(old_dir, '/');
+  if (!slash || (slash > old_dir && slash[-1] == ':'))
+    return;
+  *slash = 0;
+
+  const char *relative = path;
+  const size_t new_dir_length = strlen(new_dir);
+  if (!strncmp(path, new_dir, new_dir_length) &&
+      (path[new_dir_length] == 0 || path[new_dir_length] == '/')) {
+    relative = path + new_dir_length;
+    while (*relative == '/') relative++;
+  } else if (path[0] == '/' || strchr(path, ':')) {
+    return;
+  } else {
+    while (relative[0] == '.' && relative[1] == '/') relative += 2;
+  }
+
+  if (!relative[0] || !strcmp(relative, "..") ||
+      !strncmp(relative, "../", 3) || strstr(relative, "/../"))
+    return;
+
+  struct stat destination_stat;
+  if (stat(path, &destination_stat) == 0)
+    return; // Never replace a file already present beside the NRO.
+
+  char source[MIGRATION_PATH_MAX];
+  const int length = snprintf(source, sizeof(source), "%s/%s",
+                              old_dir, relative);
+  if (length <= 0 || length >= (int)sizeof(source))
+    return;
+
+  struct stat source_stat;
+  if (stat(source, &source_stat) != 0 || !S_ISREG(source_stat.st_mode))
+    return;
+
+  if (rename(source, path) == 0)
+    debugPrintf("save migration: moved %s beside the NRO\n", relative);
+}
+
+int open_fake(const char *path, int flags, ...) {
+  migrate_old_switch_file(path);
+  return open(path, flags, 0666);
+}
+
 static int is_fake_file(const void *f) {
   const uint8_t *p = f;
   const uint8_t *base = (const uint8_t *)fake_sF;
@@ -258,10 +317,12 @@ static int is_fake_file(const void *f) {
 }
 
 FILE *fopen_fake(const char *path, const char *mode) {
+  migrate_old_switch_file(path);
   return fopen(path, mode);
 }
 FILE *freopen_fake(const char *path, const char *mode, FILE *f) {
   if (is_fake_file(f)) return f;
+  migrate_old_switch_file(path);
   return freopen(path, mode, f);
 }
 size_t fwrite_fake(const void *ptr, size_t size, size_t n, FILE *f) {

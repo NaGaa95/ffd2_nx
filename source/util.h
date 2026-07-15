@@ -14,7 +14,11 @@
 int debugPrintf(char *text, ...);
 void cpu_boost(int on);
 
-// the folder the NRO was launched from (holds libchange.so, main.obb, saves)
+// Resolve the game folder from argv[0] (the launched .nro) and make it the
+// process working directory. Call once at the start of main().
+void game_dir_init(const char *argv0);
+
+// The folder containing the NRO (holds libchange.so, main.obb and saves).
 const char *game_dir(void);
 
 // libchange.so reads its stack-protector canary from TPIDR_EL0 + 0x28, which

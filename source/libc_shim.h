@@ -65,6 +65,9 @@ int getuid_fake(void);
 void *signal_fake(int sig, void *h);
 int sigaction_fake(int sig, const void *act, void *old);
 
+// open wrapper used to migrate files from /switch into the NRO folder
+int open_fake(const char *path, int flags, ...);
+
 // stdio over fake __sF
 extern uint8_t fake_sF[3][0x100];
 FILE *fopen_fake(const char *path, const char *mode);
