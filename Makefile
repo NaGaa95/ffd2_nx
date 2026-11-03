@@ -41,6 +41,9 @@ LDFLAGS	=	-specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*
 # so there is NO FreeType/HarfBuzz dependency (FFD1 needed them for drawFont).
 # ffmpeg (avformat/avcodec/swscale/swresample + dav1d/bz2 deps) decodes the
 # opening FMV; grouped to resolve the static libs' circular references.
+# Publish all EGL presentation paths, including guest import tables.
+LDFLAGS += -Wl,--wrap=eglSwapBuffers,--wrap=eglGetProcAddress,--wrap=__libnx_exit
+
 LIBS	:= -lSDL2 -lGLESv2 -lEGL -lglapi -ldrm_nouveau \
 			-Wl,--start-group -lavformat -lavcodec -lswscale -lswresample -lavutil -ldav1d -lbz2 -Wl,--end-group \
 			-lpng -lz -lnx -lm

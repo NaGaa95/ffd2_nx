@@ -9,6 +9,7 @@
  * of the MIT license. See the LICENSE file for details.
  */
 
+#include "saltynx.h"
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -107,6 +108,8 @@ static void set_screen_size(int w, int h) {
 }
 
 int main(int argc, char **argv) {
+  saltynx_start();
+  atexit(saltynx_stop);
   cpu_boost(1);
 
   // Homebrew launchers do not guarantee a useful CWD. Derive it from the NRO
