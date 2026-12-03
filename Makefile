@@ -18,7 +18,7 @@ endif
 TARGET		:=	ffd2_nx
 APP_TITLE	:=	FINAL FANTASY DIMENSIONS II
 APP_AUTHOR	:=	naga
-APP_VERSION	:=	1.0.2
+APP_VERSION	:=	1.0.3
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
