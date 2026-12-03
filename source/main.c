@@ -29,6 +29,7 @@
 #include "obb.h"
 #include "libc_shim.h"
 #include "opensles.h"
+#include "nx2_platform.h"
 
 static void *heap_so_base = NULL;
 static size_t heap_so_limit = 0;
@@ -74,6 +75,10 @@ void __libnx_initheap(void) {
 }
 
 static void check_syscalls(void) {
+#ifdef __SWITCH2__
+  if (!nx2CanMapCode())
+    fatal_error("Code mapping is unavailable.\nStart kaiHEN's Homebrew Menu by holding R while launching a game.");
+#else
   if (!envIsSyscallHinted(0x77))
     fatal_error("svcMapProcessCodeMemory is unavailable.");
   if (!envIsSyscallHinted(0x78))
@@ -82,6 +87,7 @@ static void check_syscalls(void) {
     fatal_error("svcSetProcessMemoryPermission is unavailable.");
   if (envGetOwnProcessHandle() == INVALID_HANDLE)
     fatal_error("Own process handle is unavailable.");
+#endif
 }
 
 static void check_data(void) {
@@ -93,6 +99,10 @@ static void check_data(void) {
 }
 
 static void set_screen_size(int w, int h) {
+#ifdef __SWITCH2__
+  if (w <= 0 || h <= 0 || w > NX2_MAX_WIDTH || h > NX2_MAX_HEIGHT) {
+    nx2ModeSize(&screen_width, &screen_height);
+#else
   if (w <= 0 || h <= 0 || w > 1920 || h > 1080) {
     if (appletGetOperationMode() == AppletOperationMode_Console) {
       screen_width = 1920;
@@ -101,6 +111,7 @@ static void set_screen_size(int w, int h) {
       screen_width = 1280;
       screen_height = 720;
     }
+#endif
   } else {
     screen_width = w;
     screen_height = h;

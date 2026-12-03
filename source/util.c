@@ -15,6 +15,7 @@
 
 #include "util.h"
 #include "config.h"
+#include "nx2_platform.h"
 
 #if DEBUG_LOG
 
@@ -68,7 +69,11 @@ int debugPrintf(char *text, ...) {
 }
 
 void cpu_boost(int on) {
+#ifdef __SWITCH2__
+  nx2SetCpuBoost(on);
+#else
   appletSetCpuBoostMode(on ? ApmCpuBoostMode_FastLoad : ApmCpuBoostMode_Normal);
+#endif
 }
 
 // one shared block holds the stack-guard canary for every thread (it's constant)
